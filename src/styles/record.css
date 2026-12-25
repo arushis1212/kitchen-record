@@ -33,13 +33,20 @@
 .place-head { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 56px; padding: 0 var(--gutter); max-width: calc(1240px + 2 * var(--gutter)); margin-inline: auto; }
 .place-head > div:first-child { padding: clamp(24px, 4vw, 48px) 0; display: grid; gap: 10px; align-content: start; }
 .address { font-size: 18px; }
-.summary { font-size: 20px; font-weight: 600; max-width: 46ch; margin-top: 8px; }
+.verdict { font: 700 clamp(28px, 3.4vw, 38px)/1.1 var(--display); max-width: 30ch; margin-top: 14px; text-wrap: balance; }
+.summary { max-width: 60ch; }
+.repeats { margin-top: 12px; border-top: 1px solid #ffffff66; padding-top: 14px; }
+.repeats h2 { font-size: 24px; }
+.repeats li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2px 18px; padding-top: 10px; }
+.row-name .row-warning { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; }
 .hang { padding-bottom: 28px; }
 .hang .ticket { margin: -4px 22px 0; padding-top: 34px; }
 .hang .ticket strong { font-size: 40px; }
-.visit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+.visit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -12px 0 44px; }
 .visit label { font-weight: 600; }
-.visit-answer { flex-basis: 100%; font: 600 26px/1.15 var(--display); min-height: 60px; max-width: 34ch; text-wrap: balance; }
+.visit input { box-shadow: 0 0 0 1px var(--soft); }
+.visit-answer { font: 600 22px/1.2 var(--display); }
+.visit-answer:empty { display: none; }
 
 .chart-box { margin: 0 0 44px; }
 .chart-box figcaption { font-weight: 600; margin-bottom: 6px; }
@@ -84,6 +91,7 @@ summary { cursor: pointer; padding: 8px 0; width: fit-content; }
   .place-head > div:first-child { padding-bottom: 0; }
 }
 @media (max-width: 560px) {
+  .repeats li { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); }
   .row .strip, .row .chip { grid-column: 1; grid-row: auto; max-width: none; }
   .entry { grid-template-columns: minmax(0, 1fr); }

@@ -1,9 +1,10 @@
 import { CITIES, cityById } from '../lib/cities';
-import { formatDate } from '../lib/dates';
+import { closedLately } from '../lib/before';
+import { formatDate, today } from '../lib/dates';
 import { currentStatus } from '../lib/history';
 import type { City, Place } from '../lib/types';
 import { h } from './dom';
-import { strip } from './outcome';
+import { mark, strip } from './outcome';
 import { placeLink, searchLink } from './routes';
 import { isAbort, messageOf, notice, topBar } from './shell';
 
@@ -12,8 +13,10 @@ const SEARCH_LIMIT = 40;
 
 export function placeRow(place: Place): HTMLElement {
   const status = currentStatus(place.inspections);
+  const closure = status?.outcome === 'closed' ? null : closedLately(place.inspections, today());
   return h('li', {}, h('a', { class: 'row', href: placeLink(place.cityId, place.id) },
-    h('span', { class: 'row-name' }, h('strong', {}, place.name), h('span', {}, place.address || 'No address on record')),
+    h('span', { class: 'row-name' }, h('strong', {}, place.name), h('span', {}, place.address || 'No address on record'),
+      closure ? h('span', { class: 'row-warning' }, mark('closed'), `Closed by inspectors on ${formatDate(closure.date)}`) : null),
     place.inspections.length > 0 ? strip(place.inspections) : null,
     status
       ? h('span', { class: `chip paper-${status.outcome}` }, h('b', {}, status.label), h('span', {}, formatDate(status.date)))

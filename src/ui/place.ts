@@ -1,4 +1,5 @@
 import { cityById } from '../lib/cities';
+import { beforeYouGo, repeatProblems } from '../lib/before';
 import { formatDate, isIsoDate, today } from '../lib/dates';
 import { aroundVisit, currentStatus, newestFirst, summarise } from '../lib/history';
 import type { City, Inspection, Place, Violation } from '../lib/types';
@@ -54,11 +55,19 @@ function statusTicket(place: Place, city: City): HTMLElement {
     status.outcome === 'closed' ? h('span', { class: 'ticket-reason' }, 'It may have reopened since. The city has not published a reopening.') : null);
 }
 
+function repeatBlock(place: Place, city: City): HTMLElement | null {
+  const { outOf, problems } = repeatProblems(place.inspections);
+  if (problems.length === 0) return null;
+  return h('div', { class: 'repeats' },
+    h('h2', {}, city.violationNote ? 'Rules it keeps getting cited for' : 'What keeps coming up'),
+    h('ul', {}, ...problems.map((problem) => h('li', {}, h('b', {}, `${problem.count} of its last ${outOf} inspections`), h('span', {}, problem.text)))));
+}
+
 function visitBox(ate: string | null, onChange: (date: string | null) => void): { box: HTMLElement; answer: HTMLElement } {
   const input = h('input', { type: 'date', id: 'ate', max: today(), onchange: () => onChange(isIsoDate(input.value) && input.value <= today() ? input.value : null) });
   input.value = ate ?? '';
   const answer = h('p', { class: 'visit-answer', 'aria-live': 'polite' });
-  return { answer, box: h('div', { class: 'visit' }, h('label', { for: 'ate' }, 'When did you eat here?'), input, answer) };
+  return { answer, box: h('div', { class: 'visit' }, h('label', { for: 'ate' }, 'Already ate here? Pick the day'), input, answer) };
 }
 
 function jumpTo(item: Inspection): void {
@@ -70,7 +79,9 @@ function jumpTo(item: Inspection): void {
 function renderPlace(root: HTMLElement, first: Place, city: City, startAte: string | null, signal: AbortSignal): void {
   let place = first;
   let ate = startAte;
+  const verdict = h('p', { class: 'verdict' });
   const summary = h('p', { class: 'summary' });
+  const repeats = h('div', {});
   const ticket = h('div', { class: 'hang' });
   const chart = h('div', {});
   const list = h('ol', { class: 'entries' });
@@ -83,12 +94,15 @@ function renderPlace(root: HTMLElement, first: Place, city: City, startAte: stri
     drawVisit();
   });
   const drawVisit = (): void => {
-    visit.answer.textContent = ate ? aroundVisit(place.inspections, ate).sentence : 'Pick the date to see the inspections on either side of it.';
+    visit.answer.textContent = ate ? aroundVisit(place.inspections, ate).sentence : '';
     const figure = historyChart(place.inspections, city.scale, ate, jumpTo);
     chart.replaceChildren(...(figure ? [figure] : []));
   };
   const draw = (): void => {
+    const repeated = repeatBlock(place, city);
+    verdict.textContent = beforeYouGo(place.inspections, today());
     summary.textContent = summaryText(place.inspections);
+    repeats.replaceChildren(...(repeated ? [repeated] : []));
     ticket.replaceChildren(statusTicket(place, city));
     drawVisit();
   };
@@ -101,10 +115,11 @@ function renderPlace(root: HTMLElement, first: Place, city: City, startAte: stri
           h('h1', { tabindex: -1 }, place.name),
           h('p', { class: 'address' }, [place.address, place.kind].filter(Boolean).join(' · ')),
           place.otherNames.length > 0 ? h('p', { class: 'address' }, `Also recorded as ${place.otherNames.join(', ')}`) : null,
+          verdict,
           summary,
-          place.inspections.length > 0 ? visit.box : null),
+          repeats),
         ticket)),
-    h('div', { class: 'band' }, chart, extra, h('h2', {}, 'Every inspection'), list, others,
+    h('div', { class: 'band' }, chart, place.inspections.length > 0 ? visit.box : null, extra, h('h2', {}, 'Every inspection'), list, others,
       h('section', { class: 'about' },
         h('h2', {}, 'About this record'),
         h('p', {}, h('b', {}, 'Goes back: '), city.covers),

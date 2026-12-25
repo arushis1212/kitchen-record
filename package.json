@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Look up a restaurant's full published health inspection history.",
+  "description": "Check a restaurant's health inspections before you go.",
   "engines": {
     "node": ">=22"
   },
