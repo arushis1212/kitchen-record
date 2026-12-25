@@ -12,8 +12,8 @@ import { answer, ROWS } from '../fake-city';
 const signal = (): AbortSignal => new AbortController().signal;
 const show = (node: HTMLElement): HTMLElement => { document.body.replaceChildren(node); return node; };
 
-beforeEach(() => vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(answer(url))))));
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-25T12:00:00') }); vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(answer(url))))); });
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('routes', () => {
   test('round-trips searches and places', () => {
@@ -85,6 +85,7 @@ describe('pages', () => {
     expect(nyc!.textContent).toContain('Tara\'s Momo');
     expect(chicago!.textContent).toContain('too many requests');
     expect(king!.textContent).toContain('Nothing found here.');
+    expect(nyc!.querySelector('.row-warning')!.textContent).toBe('Closed by inspectors on Mar 10, 2026');
   });
   test('place page tells the story of a meal before a closure', async () => {
     const page = show(placeView('nyc', '900', '2026-03-07', signal()));
@@ -96,6 +97,11 @@ describe('pages', () => {
     input.dispatchEvent(new Event('change'));
     expect(page.querySelector('.visit-answer')!.textContent).toBe('Inspectors closed it the day you ate here.');
     expect(location.hash).toContain('ate=2026-03-10');
+  });
+  test('place page opens with what to know before going', async () => {
+    const page = show(placeView('nyc', '900', null, signal()));
+    await vi.waitFor(() => expect(page.querySelector('.verdict')?.textContent).toBe('Inspectors closed it on Mar 10, 2026 and let it reopen on Mar 20, 2026.'));
+    expect(page.querySelector('.hero #ate')).toBeNull();
   });
   test('text from a city never becomes markup', async () => {
     const page = show(placeView('nyc', '900', null, signal()));

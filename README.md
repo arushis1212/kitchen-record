@@ -1,16 +1,17 @@
 # Kitchen Record
 
-Look up a restaurant's full published health inspection history.
+Check a restaurant's health inspections before you go.
 
 It started with a plate of momos. Three days after we ate them, the place was shut down over a terrible inspection. The warning signs may well have been public already, but nobody checks a city data portal before lunch.
 
 ## What it does
 
-- **Searches five cities at once** by restaurant name, street, or both.
+- **Tells you what to know before you go**: how the latest inspection went, whether inspectors closed the place in the last two years, and which problems keep coming up.
+- **Searches five cities at once** by restaurant name, street, or both, and flags recent closures in the results.
 - **Shows the whole record** for a place: every score, violation, closure and reopening the city has published, on a timeline and as a list.
-- **Answers "I ate here on this date."** Pick the day and it tells you what inspectors found before and after.
 - **Lists recent closures** on the front page.
 - **Finds other records at the same address**, which can turn up the same kitchen under an earlier name.
+- **Already ate there?** Pick the day and it tells you what inspectors found before and after.
 
 ## Where the records come from
 
